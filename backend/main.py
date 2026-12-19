@@ -55,10 +55,11 @@ PORTAL_COST_BASIS = PORTAL_TOTAL - PORTAL_NET_GAIN
 PORTFOLIO_AS_OF   = _SNAP.get("as_of",             "2026-05-11")
 PORTFOLIO_INCEPTION = "2024-07-10"
 
-_IRR_MTD = _SNAP.get("irr_mtd", 0.82)
-_IRR_QTD = _SNAP.get("irr_qtd", 2.65)
-_IRR_YTD = _SNAP.get("irr_ytd", 0.88)
-_IRR_1Y  = _SNAP.get("irr_1y",  13.11)
+_IRR_MTD    = _SNAP.get("irr_mtd", 0.82)
+_IRR_QTD    = _SNAP.get("irr_qtd", 2.65)
+_IRR_YTD    = _SNAP.get("irr_ytd", 0.88)
+_IRR_1Y     = _SNAP.get("irr_1y",  13.11)
+_NET_CF_YTD = _SNAP.get("net_cf_ytd", 0.0)   # YTD net contributions from AllSource Summary CSV
 
 _ANC_PATH = os.path.join(os.path.dirname(__file__), "../data/period_anchors.json")
 try:
@@ -698,11 +699,10 @@ def summary():
         "net_irr_1y":        _IRR_1Y,
         # Period dollar gains (mv_end − mv_start − net_cf)
         # MTD/QTD: intra-HH transfers net ~$0, so CF=0
-        # YTD 2026: net external contribution = +$100,000 (AllSource: Net Contributions & Withdrawals)
-        # Formula: gain = mv_end - ytd_start - net_cf → 2,787,927 - 2,428,004 - 100,000 = 259,923 ✓
+        # YTD: net_cf read from portal_snapshot (AllSource "Net Contributions & Withdrawals")
         "gain_mtd":  _period_gain(PORTAL_TOTAL, "mtd"),
         "gain_qtd":  _period_gain(PORTAL_TOTAL, "qtd"),
-        "gain_ytd":  _period_gain(PORTAL_TOTAL, "ytd", net_cf=100_000),
+        "gain_ytd":  _period_gain(PORTAL_TOTAL, "ytd", net_cf=_NET_CF_YTD),
         "gain_1y":   round(_IRR_1Y / 100 * _ANC.get("prev_1y", {}).get("value", PORTAL_TOTAL), 2),
         # Equity sleeve — ITD + per-period
         "equity_value":          round(eq["value"], 2),

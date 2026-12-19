@@ -582,6 +582,7 @@ def main():
         "ytd_class_gains":      ytd_class_gains,
         "ytd_by_symbol":        ytd_by_symbol,
         "reconciliation_waterfall": recon_waterfall,   # from --summary CSV
+        "net_cf_ytd": recon_waterfall.get("ytd", {}).get("Net Contributions & Withdrawals", existing.get("net_cf_ytd", 0.0)),
         "asset_classes":  {
             **existing.get("asset_classes", {}),
             **snap.get("asset_classes", {}),
