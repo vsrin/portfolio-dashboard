@@ -7,13 +7,13 @@
   },
   "qtd": {
     "date": "2026-09-30",
-    "value": 2778034,
-    "_source": "AllSource Account Analytics — MTD start value = Sep 30 ending MV, confirmed 2026-10-10"
+    "value": 2782218,
+    "_source": "AllSource Summary CSV — QTD start value confirmed 2026-12-19"
   },
   "mtd": {
-    "date": "2026-09-30",
-    "value": 2778034,
-    "_source": "AllSource Account Analytics — MTD start value = Sep 30 ending MV, confirmed 2026-10-10"
+    "date": "2026-11-30",
+    "value": 2793846,
+    "_source": "AllSource Summary CSV — MTD start value confirmed 2026-12-19"
   },
   "prev_1y": {
     "date": "2025-05-12",

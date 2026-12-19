@@ -1,67 +1,67 @@
 {
-  "as_of": "2026-11-11",
+  "as_of": "2026-12-18",
   "allsource": {
     "mtd": {
-      "Start Value": 2721826.0,
+      "Start Value": 2793846.0,
       "Net Contributions & Withdrawals": 0.0,
       "Transfers": 0.0,
-      "Change in Value of Securities Held": -10879.0,
-      "Change in Value of Securities Sold": 1613.0,
-      "Dividend Income": 101.0,
+      "Change in Value of Securities Held": 23709.0,
+      "Change in Value of Securities Sold": 1077.0,
+      "Dividend Income": 3203.0,
       "Interest Income": 0.0,
-      "Management Fees": -2176.0,
-      "Other Expenses": 0.0,
+      "Management Fees": -2064.0,
+      "Other Expenses": -6.0,
       "Change in Accrued": 0.0,
-      "Ending Value": 2710485.0,
-      "Investment Gain": -11342.0,
-      "Net IRR": -0.42
+      "Ending Value": 2819765.0,
+      "Investment Gain": 25919.0,
+      "Net IRR": 0.93
     },
     "qtd": {
-      "Start Value": 2777027.0,
-      "Net Contributions & Withdrawals": -13528.0,
+      "Start Value": 2782218.0,
+      "Net Contributions & Withdrawals": -17028.0,
       "Transfers": 0.0,
-      "Change in Value of Securities Held": -50540.0,
-      "Change in Value of Securities Sold": 2340.0,
-      "Dividend Income": 881.0,
-      "Interest Income": 6.0,
-      "Management Fees": -5691.0,
-      "Other Expenses": -10.0,
+      "Change in Value of Securities Held": 59186.0,
+      "Change in Value of Securities Sold": -393.0,
+      "Dividend Income": 4653.0,
+      "Interest Income": 11.0,
+      "Management Fees": -7755.0,
+      "Other Expenses": -1127.0,
       "Change in Accrued": 0.0,
-      "Ending Value": 2710485.0,
-      "Investment Gain": -53015.0,
-      "Net IRR": -1.91
+      "Ending Value": 2819765.0,
+      "Investment Gain": 54575.0,
+      "Net IRR": 2.01
     },
     "ytd": {
       "Start Value": 2428004.0,
-      "Net Contributions & Withdrawals": 86472.0,
+      "Net Contributions & Withdrawals": 82972.0,
       "Transfers": 13439.0,
-      "Change in Value of Securities Held": 141284.0,
-      "Change in Value of Securities Sold": 58225.0,
-      "Dividend Income": 10970.0,
-      "Interest Income": 67.0,
-      "Management Fees": -27637.0,
-      "Other Expenses": -341.0,
+      "Change in Value of Securities Held": 268249.0,
+      "Change in Value of Securities Sold": 43443.0,
+      "Dividend Income": 14742.0,
+      "Interest Income": 73.0,
+      "Management Fees": -29700.0,
+      "Other Expenses": -1457.0,
       "Change in Accrued": 0.0,
-      "Ending Value": 2710485.0,
-      "Investment Gain": 196009.0,
-      "Net IRR": 7.91
+      "Ending Value": 2819765.0,
+      "Investment Gain": 308789.0,
+      "Net IRR": 12.51
     }
   },
   "dashboard": {
     "mtd": {
-      "Ending Value": 2710484.59,
+      "Ending Value": 2819764.87,
       "Investment Gain": null,
-      "Net IRR": -0.42
+      "Net IRR": 0.93
     },
     "qtd": {
-      "Ending Value": 2710484.59,
+      "Ending Value": 2819764.87,
       "Investment Gain": null,
-      "Net IRR": -1.91
+      "Net IRR": 2.01
     },
     "ytd": {
-      "Ending Value": 2710484.59,
+      "Ending Value": 2819764.87,
       "Investment Gain": null,
-      "Net IRR": 7.91
+      "Net IRR": 12.51
     }
   }
 }

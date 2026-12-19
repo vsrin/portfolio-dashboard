@@ -1076,21 +1076,30 @@ def benchmarks():
             fetched_at = latest_date
             fetch_ok = True
 
+            def safe(v):
+                import math
+                if v is None: return None
+                try:
+                    f = float(v)
+                    return None if (math.isnan(f) or math.isinf(f)) else f
+                except Exception:
+                    return None
+
             def pct(days_back):
                 if len(hist) <= days_back: return None
                 old = hist["Close"].iloc[-days_back - 1]
-                return round((latest - old) / old * 100, 2)
+                return safe(round((latest - old) / old * 100, 2))
 
             today = hist.index[-1]
             month_rows = hist[hist.index.month == today.month]
-            mtd = round((latest - month_rows["Close"].iloc[0]) / month_rows["Close"].iloc[0] * 100, 2) if not month_rows.empty else None
+            mtd = safe(round((latest - month_rows["Close"].iloc[0]) / month_rows["Close"].iloc[0] * 100, 2)) if not month_rows.empty else None
             year_rows  = hist[hist.index.year == today.year]
-            ytd = round((latest - year_rows["Close"].iloc[0])  / year_rows["Close"].iloc[0]  * 100, 2) if not year_rows.empty  else None
+            ytd = safe(round((latest - year_rows["Close"].iloc[0])  / year_rows["Close"].iloc[0]  * 100, 2)) if not year_rows.empty  else None
 
             results[label] = {
                 "ticker": ticker,
                 "label":  "S&P 500 (Price Only)" if ticker == "SPY" else "Bloomberg US Aggregate",
-                "price":  round(float(latest), 2),
+                "price":  safe(round(float(latest), 2)),
                 "as_of":  latest_date,
                 "1d": pct(1), "mtd": mtd, "ytd": ytd, "1y": pct(252),
             }
