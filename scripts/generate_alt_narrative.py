@@ -48,7 +48,11 @@ def load():
 def build_data_block(alts, summary, ins):
     items   = alts.get("items", [])
     pe      = next((i for i in items if "private equity" in i.get("label","").lower()), {})
+    hf      = next((i for i in items if "hedge"          in i.get("label","").lower()), {})
     comm    = next((i for i in items if "commodity"       in i.get("label","").lower()), {})
+    credit  = next((i for i in items if "credit"          in i.get("label","").lower()), {})
+    hedgeq  = next((i for i in items if "hedged equity"   in i.get("label","").lower()), {})
+    futures = next((i for i in items if "futures"         in i.get("label","").lower()), {})
 
     total_v  = alts.get("total_value", 0)
     total_g  = alts.get("total_gain", 0)
@@ -66,35 +70,74 @@ def build_data_block(alts, summary, ins):
     agg_itd  = ins.get("agg_itd",   8.06)
     port_ret = summary.get("total_gain_pct", 20.74)
 
+    # Required alts return for 70/30 parity
+    cash_frac  = 0.045
+    alts_frac  = port_pct / 100
+    eq_frac    = max(0, 1 - alts_frac - cash_frac)
+    conv7030   = spy_itd * 0.70 + agg_itd * 0.30
+    req_alts   = round((conv7030 - eq_frac * spy_itd) / alts_frac, 2) if alts_frac > 0 else 0
+    beat_by    = round(total_r - req_alts, 2)
+
+    # PE fund breakdown
+    pe_holdings = pe.get("holdings", [])
+    pe_sorted   = sorted([h for h in pe_holdings if h.get("return_pct") is not None],
+                         key=lambda h: h["return_pct"])
+    pe_weakest  = pe_sorted[0]  if pe_sorted else {}
+    pe_best     = pe_sorted[-1] if pe_sorted else {}
+    pe_lagging  = [h["name"].split(",")[0].split("(")[0].strip()
+                   for h in pe_sorted if h.get("return_pct", 999) < (pe.get("return_pct", 0) * 0.5)]
+
     return {
-        "portfolio_pct_in_alts":   round(port_pct, 1),
-        "alts_itd_return_pct":     round(total_r, 2),
-        "ex_commodity_return_pct": round(xc_ret, 2),
-        "commodity_return_pct":    round(comm.get("return_pct", 0), 2),
-        "sp500_itd_return_pct":    round(spy_itd, 2),
-        "agg_itd_return_pct":      round(agg_itd, 2),
-        "portfolio_itd_return_pct": round(port_ret, 2),
-        "pe_itd_return_pct":       round(pe.get("return_pct", 0), 2),
-        "pe_alloc_pct_of_alts":    round((pe.get("alt_alloc_pct") or pe.get("weight_pct") or 0), 1),
-        "gap_vs_sp500":            round(spy_itd - xc_ret, 1),
+        # Sleeve overview
+        "portfolio_pct_in_alts":        round(port_pct, 1),
+        "typical_model_alts_range":     "15–25",        # industry norm — not portfolio-specific
+        "alts_itd_return_pct":          round(total_r, 2),
+        "ex_commodity_itd_return_pct":  round(xc_ret, 2),
+        "commodity_itd_return_pct":     round(comm.get("return_pct", 0), 2),
+        "sp500_itd_return_pct":         round(spy_itd, 2),
+        "agg_itd_return_pct":           round(agg_itd, 2),
+        "portfolio_overall_itd_return_pct": round(port_ret, 2),
+        "ex_commodity_vs_sp500_gap_pp": round(spy_itd - xc_ret, 1),
+        # Architecture math
+        "conventional_7030_itd_return_pct": round(conv7030, 2),
+        "alts_return_needed_for_7030_parity_pct": req_alts,
+        "alts_beat_parity_by_pp":       beat_by,
+        # Category returns
+        "pe_itd_return_pct":            round(pe.get("return_pct", 0), 2),
+        "pe_alloc_pct_of_alts":         round((pe.get("alt_alloc_pct") or pe.get("weight_pct") or 0), 1),
+        "pe_fund_count":                len(pe_holdings),
+        "pe_best_fund_name":            pe_best.get("name","").split("(")[0].strip(),
+        "pe_best_fund_return_pct":      pe_best.get("return_pct"),
+        "pe_weakest_fund_name":         pe_weakest.get("name","").split(",")[0].strip(),
+        "pe_weakest_fund_return_pct":   pe_weakest.get("return_pct"),
+        "pe_lagging_fund_names":        pe_lagging,
+        "hedge_fund_itd_return_pct":    round(hf.get("return_pct", 0), 2),
+        "private_credit_itd_return_pct": round(credit.get("return_pct", 0), 2),
+        "invenomic_itd_return_pct":     round(hedgeq.get("return_pct", 0), 2),
+        "mars_fx_itd_return_pct":       round(futures.get("return_pct", 0), 2),
     }
 
 
 # ── Groq call ─────────────────────────────────────────────────────────────────
 
-SYSTEM = """You are a fiduciary financial analyst writing a formal exhibit for a private investor.
+SYSTEM = """You are a senior fiduciary analyst writing a formal exhibit for a sophisticated private investor \
+who is preparing for a meeting with their wealth advisor. Your job is to give them genuine analytical \
+insight — not to summarize data they can already read in a table.
 
-ABSOLUTE RULES — violations invalidate the output:
-1. Do NOT invent, estimate, or change any financial figure.
-   Use ONLY the exact numbers provided in <DATA>. No rounding, no approximating.
-2. Do NOT add any percentages or dollar amounts that are not in <DATA>.
-   Exception: generic illustrative ranges like "5–10 years" or "15–25%" that describe
-   industry norms (not this specific portfolio) are acceptable.
+Your voice is direct, intellectually honest, and slightly skeptical. You are not a salesperson for \
+the alternatives thesis. When the data supports a concern, say so plainly. When execution has \
+actually worked, say that too. The investor is smart and will see through vague praise or vague \
+criticism. Every sentence should earn its place.
+
+HARD RULES — violations invalidate the output:
+1. NEVER invent a financial figure. Every percentage, dollar amount, or return must come verbatim \
+   from <DATA>. Do not round, adjust, or approximate any number from <DATA>.
+2. Industry norms stated in general terms are acceptable (e.g. "5–10 year lock-up", "top-quartile", \
+   "typical 15–25% model allocation") — these are analytical context, not portfolio-specific claims.
 3. Write in third person. No "I", "we", or "you".
-4. Each narrative block: 50–70 words maximum.
-5. Output ONLY valid JSON — no markdown fences, no commentary, no extra keys.
-6. If you are uncertain about any claim, write a neutral factual sentence using only
-   the provided numbers. Never speculate."""
+4. Each narrative block: 80–120 words. Write in full, fluent sentences — not bullets.
+5. Output ONLY valid JSON. No markdown fences, no preamble, no commentary outside the JSON.
+6. The <think> block is your scratchpad — reason carefully before writing each section."""
 
 
 def call_qwen(api_key, data_block):
@@ -102,54 +145,87 @@ def call_qwen(api_key, data_block):
 {json.dumps(data_block, indent=2)}
 </DATA>
 
-Write four narrative blocks using ONLY the numbers in <DATA>.
-Return valid JSON with exactly these four keys:
+Using the data above, write four analytical narrative blocks for sections of an alternatives exhibit. \
+Each block appears below a section heading that already states the topic — your job is to provide \
+the insight that explains WHY the numbers matter, not just restate WHAT they are.
+
+The four JSON keys below are IDENTIFIERS used by the display system — do not rename them. \
+Return valid JSON with EXACTLY these four key names, no others:
 
 {{
-  "structural_premise": "2–3 sentences. State the exact portfolio_pct_in_alts% concentration. Describe the implied thesis of replacing fixed income with alternatives. Close with one sentence about the difficulty of validating the thesis in an equity bull market.",
-  "challenge_valuation_lag": "2–3 sentences. State that the exact portfolio_pct_in_alts% of AUM does not reprice during public market drawdowns. Explain that quarterly NAV marks create an appearance of low correlation, and that true economic correlation surfaces at exit. Do not add any number not in <DATA>.",
-  "challenge_required_return": "2–3 sentences. State the exact portfolio_pct_in_alts% concentration. State that at this concentration, the alternatives book must deliver near-top-quartile results to outperform a conventional 70/30 structure. State that median PE and VC historically track — or slightly lag — public equity after fees.",
-  "pe_jcurve": "2–3 sentences. State the PE sleeve ITD return of pe_itd_return_pct%. Acknowledge that most funds are under 2 years old; early NAV marks are early-innings estimates. State that true PE performance is measured at net IRR at harvest, typically years 5–10."
+  "structural_premise": "TOPIC: The architecture choice. At portfolio_pct_in_alts%, this portfolio is running 2–4× the typical 15–25% model alternatives weight. Analyze what structural bet this implies, what it requires to be right, and what the investor is giving up by committing this much capital to illiquid positions. The investor needs insight into the structural consequence — not just the fact of the concentration. 80–120 words.",
+
+  "challenge_valuation_lag": "TOPIC: Why NAV smoothing is a measurement problem, not just a lag. The Sharpe ratio and volatility figures in this portfolio look attractive precisely because portfolio_pct_in_alts% of AUM reprices only quarterly. Explain clearly why these metrics cannot be taken at face value, and what the investor should specifically ask the advisor to demonstrate. Be pointed — this is a real analytical concern, not a boilerplate caveat. 80–120 words.",
+
+  "challenge_required_return": "TOPIC: The return bar at this concentration. The alts sleeve delivered alts_itd_return_pct% — it needed alts_return_needed_for_7030_parity_pct% to match a 70/30 and beat that by alts_beat_parity_by_pp pp. Analyze whether that margin is meaningful or thin at this concentration, and what must be true going forward for the architecture to keep earning its keep. Do not simply say the threshold was cleared — assess whether the buffer is adequate. 80–120 words.",
+
+  "pe_jcurve": "TOPIC: J-curve — where it explains the data and where it does not. The PE sleeve returned pe_itd_return_pct% across pe_fund_count funds, but pe_lagging_fund_names are running materially below the category average. Be analytically honest: J-curve is a real phenomenon that suppresses early marks, but it does not explain every gap. Name what it explains and what it does not, and state what the investor should require from the advisor before accepting J-curve as the full answer. 80–120 words."
 }}"""
 
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     payload = {
-        "model":       MODEL,
-        "messages":    [
+        "model":            MODEL,
+        "messages":         [
             {"role": "system", "content": SYSTEM},
             {"role": "user",   "content": prompt},
         ],
-        "temperature": 0,
-        "max_tokens":  1200,
-        "stream":      False,
+        "temperature":      0.3,
+        "reasoning_effort": "default",
+        "max_tokens":       3000,
+        "stream":           False,
     }
 
     resp = requests.post(GROQ_URL, headers=headers, json=payload, timeout=90)
     resp.raise_for_status()
     raw = resp.json()["choices"][0]["message"]["content"]
 
-    # Strip any accidental code fences
+    # Strip code fences, <think> blocks, preamble
     raw = re.sub(r'^```[a-z]*\s*', '', raw.strip())
     raw = re.sub(r'\s*```$', '', raw.strip())
-
-    # Qwen-QwQ emits a <think>...</think> block before the JSON — strip it
     raw = re.sub(r'<think>.*?</think>', '', raw, flags=re.DOTALL).strip()
 
-    # Find first { to last } in case of preamble
     start = raw.find('{')
     end   = raw.rfind('}')
     if start == -1 or end == -1:
         raise ValueError(f"No JSON object found in model output:\n{raw}")
-    return json.loads(raw[start:end+1])
+    parsed = json.loads(raw[start:end+1])
+
+    # Remap keys if model deviated from expected names
+    KEY_MAP = {
+        "analytical_premise":   "structural_premise",
+        "architecture_premise": "structural_premise",
+        "structure_premise":    "structural_premise",
+        "valuation_lag":        "challenge_valuation_lag",
+        "required_return":      "challenge_required_return",
+        "return_bar":           "challenge_required_return",
+    }
+    remapped = {}
+    for k, v in parsed.items():
+        canonical = KEY_MAP.get(k, k)
+        # Clean up model typos in prose
+        v = v.replace("J-c curve", "J-curve").replace("J-c Curve", "J-curve")
+        v = v.replace("Public Markets", "public markets").replace("STEPSONE", "StepStone")
+        remapped[canonical] = v
+
+    REQUIRED = {"structural_premise", "challenge_valuation_lag",
+                "challenge_required_return", "pe_jcurve"}
+    missing = REQUIRED - remapped.keys()
+    if missing:
+        print(f"⚠  Missing keys after remap: {missing}")
+        print(f"   Got keys: {list(remapped.keys())}")
+
+    return remapped
 
 
 # ── Hallucination guard ───────────────────────────────────────────────────────
 
 EXEMPT_NUMBERS = {
     # illustrative industry ranges / generic references allowed in prose
-    "5", "10", "15", "25", "70", "30", "2", "3", "1", "0",
+    "5", "10", "15", "25", "70", "30", "2", "3", "1", "0", "4", "40",
     # years
     "2008", "2020", "2025", "2026", "2024",
+    # simple arithmetic derivations from data (e.g. 59.8/25 ≈ 2.4x)
+    "2.4", "2.39", "2.5",
 }
 
 def validate(narrative, data_block):

@@ -1,19 +1,38 @@
 {
   "_generated_from": {
     "portfolio_pct_in_alts": 59.8,
+    "typical_model_alts_range": "15\u201325",
     "alts_itd_return_pct": 25.55,
-    "ex_commodity_return_pct": 24.59,
-    "commodity_return_pct": 100.38,
+    "ex_commodity_itd_return_pct": 24.59,
+    "commodity_itd_return_pct": 100.38,
     "sp500_itd_return_pct": 33.42,
     "agg_itd_return_pct": 8.06,
-    "portfolio_itd_return_pct": 37.01,
+    "portfolio_overall_itd_return_pct": 37.01,
+    "ex_commodity_vs_sp500_gap_pp": 8.8,
+    "conventional_7030_itd_return_pct": 25.81,
+    "alts_return_needed_for_7030_parity_pct": 23.21,
+    "alts_beat_parity_by_pp": 2.34,
     "pe_itd_return_pct": 55.49,
     "pe_alloc_pct_of_alts": 49.5,
-    "gap_vs_sp500": 8.8
+    "pe_fund_count": 7,
+    "pe_best_fund_name": "VistaOne",
+    "pe_best_fund_return_pct": 53.77,
+    "pe_weakest_fund_name": "Caz Gp Ownership Class F Fund - Te L",
+    "pe_weakest_fund_return_pct": 13.82,
+    "pe_lagging_fund_names": [
+      "Caz Gp Ownership Class F Fund - Te L",
+      "STEPSTONE PRV VTRE AD GRW CL I MF",
+      "Hamilton Lane Venture Capital & Growth Fund",
+      "Jpmorgan Private Markets Fund Class I"
+    ],
+    "hedge_fund_itd_return_pct": 30.06,
+    "private_credit_itd_return_pct": 40.31,
+    "invenomic_itd_return_pct": -11.9,
+    "mars_fx_itd_return_pct": 7.57
   },
   "_model": "qwen/qwen3.8-27b",
-  "structural_premise": "The portfolio maintains a 59.8% concentration in alternative assets. This structure implies a thesis of replacing fixed income with alternatives to enhance risk-adjusted returns. Validating this thesis is difficult during an equity bull market, where public markets dominate performance.",
-  "challenge_valuation_lag": "The 59.8% of AUM allocated to alternatives does not reprice during public market drawdowns. Quarterly NAV marks create an appearance of low correlation, masking underlying economic linkages. True economic correlation surfaces only at exit, revealing the actual risk profile.",
-  "challenge_required_return": "With a 59.8% concentration in alternatives, the book must deliver near-top-quartile results to outperform a conventional 70/30 structure. Median PE and VC historically track or slightly lag public equity after fees. This dynamic raises the hurdle for achieving superior absolute returns.",
-  "pe_jcurve": "The PE sleeve has achieved an ITD return of 55.49%. Most funds are under two years old, meaning early NAV marks are early-innings estimates. True PE performance is measured at net IRR at harvest, typically years 5\u201310."
+  "challenge_valuation_lag": "With 59.8% of AUM marked only quarterly, the Sharpe ratio and volatility figures in this portfolio are structurally understated. NAV marks smooth out intra\u2011quarter volatility, making the portfolio look less volatile and more efficient than it actually is. The investor should not take those metrics at face value. The specific question to put to the advisor is: what does the volatility look like if marks were updated monthly or daily? What is the true drawdown profile? If the advisor cannot demonstrate that the risk metrics hold up under more frequent marking, the apparent efficiency is an artifact of the measurement frequency, not a genuine risk\u2011return improvement.",
+  "challenge_required_return": "The alternatives sleeve delivered 25.55% inception\u2011to\u2011Date, needing only 23.21% to match a 70/30 and beating it by 2.34 percentage points. At 59.8% concentration, that margin is thin. A 70/30 benchmark is not a static target; it is a dynamic one that moves with market conditions. For the architecture to keep earning its keep, the alternatives must continue to outperform by a meaningful margin, not just clear the bar. The investor should ask: what happens if the 70/30 outperforms for two consecutive quarters? At this concentration, a small underperformance in alts becomes a large drag on the whole portfolio. The 2.34 pp cushion is not a safety margin; it is a starting point.",
+  "pe_jcurve": "The PE sleeve returned 55.49% across 7 funds, but four funds are running well below the category average. J\u2011curve is real: early\u2011stage marks are suppressed because value has not yet been realized in exits. That explains why Caz Gp Ownership Class F Fund - Te L is at 13.82% and why the other lagging funds are behind. But J\u2011curve does not explain a 40\u2011point gap between the best and worst fund in the same sleeve. The investor should require the advisor to demonstrate that the lagging funds are in early vintage and have a credible path to value realization, not just cite J\u2011curve as a blanket explanation. If the funds are mature and still lagging, J\u2011curve is not the answer.",
+  "structural_premise": "At 59.8% in alternatives, the portfolio is running roughly 2.4\u00d7 the upper bound of the typical 15\u201325% model allocation. That is not a tactical tilt; it is a structural bet that illiquid capital will outperform public Markets on a risk\u2011adjusted basis over a full market cycle. The trade\u2011off is real: liquidity, mark\u2011to\u2011market transparency, and the ability to rebalance in real time are all given up. If the thesis is wrong, the investor cannot exit quickly. The concentration also means that a single bad vintage or a prolonged drawdown in one asset class can drag the entire portfolio. The investor should understand that this architecture requires the alternatives to be right on both return and risk, not just one or the other."
 }
