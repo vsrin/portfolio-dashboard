@@ -375,6 +375,11 @@ export function exportAlternativesPDF({ alts, summary, insights, official, altNa
       border-color: #b45309;
     }
 
+    .insight-box.critical {
+      background: #fff1f1;
+      border-color: #dc2626;
+    }
+
     .insight-box h4 {
       font-size: 7.5pt;
       text-transform: uppercase;
@@ -927,15 +932,15 @@ export function exportAlternativesPDF({ alts, summary, insights, official, altNa
         <div class="kpi-value positive">${fmtPct(hfItem?.return_pct)}</div>
         <div class="kpi-sub">Best category excl. commodity</div>
       </div>
-      <div class="kpi-box">
+      <div class="kpi-box" style="border: 1px solid rgba(220,38,38,0.3); background: #fff8f8;">
         <div class="kpi-label">Managed Futures Value</div>
         <div class="kpi-value neutral">${fmt$(futuresItem?.value)}</div>
-        <div class="kpi-sub">MARS FX LP</div>
+        <div class="kpi-sub" style="color:#dc2626; font-weight:600;">⚠ MARS FX LP — Chapter 11</div>
       </div>
-      <div class="kpi-box">
-        <div class="kpi-label">Futures ITD Return</div>
+      <div class="kpi-box" style="border: 1px solid rgba(220,38,38,0.3); background: #fff8f8;">
+        <div class="kpi-label">Futures Last Reported Return</div>
         <div class="kpi-value neutral">${fmtPct(futuresItem?.return_pct)}</div>
-        <div class="kpi-sub">vs. SG CTA benchmark</div>
+        <div class="kpi-sub" style="color:#dc2626;">Pre-litigation NAV — recovery uncertain</div>
       </div>
     </div>
 
@@ -952,12 +957,17 @@ export function exportAlternativesPDF({ alts, summary, insights, official, altNa
       <tbody>${buildHoldingRows(hfItem)}</tbody>
     </table>
 
-    <div class="insight-box attention">
-      <h4>MARS FX LP: CTA Below Target — Was the Diversification Mandate Met?</h4>
-      MARS FX LP returned ${fmtPct(futuresItem?.return_pct)} ITD (~${((futuresItem?.return_pct ?? 0) / 2.25).toFixed(1)}% annualised vs. 8–15% CTA target).
-      The headline return is secondary. The test for a managed futures allocation is whether MARS FX
-      delivered positive or uncorrelated returns during the April 2025 equity drawdown.
-      If it did not provide a hedge precisely when equities fell, the diversification premise failed.
+    <div class="insight-box critical">
+      <h4>⚠ MARS FX LP: Chapter 11 Bankruptcy — Active Litigation, Recovery Uncertain</h4>
+      MFX-US filed for Chapter 11 reorganization in the Southern District of New York (Case No. 26-22287,
+      filed March 2026). The Cayman feeder funds (MFX-I and MFX-M) have been placed into Official
+      Liquidation by the Grand Court of the Cayman Islands. The displayed value of ${fmt$(futuresItem?.value)} is the
+      last reported NAV from fund statements now under investigation — it is not a reliable estimate
+      of recoverable capital. The FBI has been investigating MARS FX since at least May 2025; Deloitte
+      was subpoenaed in July 2026 as part of the proceedings. A Litigation Trust has been established
+      to pursue recovery through legal action, but the recovery amount and timeline are unknown.
+      The investor should request a written recovery assessment and estate distribution timeline from
+      their advisor before treating this position at face value.
     </div>
 
     ${hedgedItem ? `

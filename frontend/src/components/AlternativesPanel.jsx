@@ -85,29 +85,53 @@ function ReturnBadge({ pct, jCurve }) {
 function HoldingRow({ h, isJCurve }) {
   const isNeg = h.return_pct < 0
   const isJCurveZero = isJCurve && h.return_pct === 0
+  const isChapter11 = h.litigation_status === 'chapter11'
   return (
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: '1fr 100px 90px 80px',
-      gap: 8, padding: '7px 0',
-      borderBottom: '1px solid var(--border)',
-      alignItems: 'center',
-    }}>
-      <div>
-        <div style={{ fontSize: 11, color: 'var(--text-primary)', fontWeight: 500 }}>{h.name}</div>
-        <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>{h.symbol}</div>
+    <div>
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: '1fr 100px 90px 80px',
+        gap: 8, padding: '7px 0',
+        borderBottom: isChapter11 ? 'none' : '1px solid var(--border)',
+        alignItems: 'center',
+      }}>
+        <div>
+          <div style={{ fontSize: 11, color: 'var(--text-primary)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 6 }}>
+            {h.name}
+            {isChapter11 && (
+              <span style={{ fontSize: 8, fontWeight: 700, color: '#dc2626', background: 'rgba(220,38,38,0.12)', padding: '1px 5px', borderRadius: 3, fontFamily: 'var(--font-mono)', letterSpacing: '0.06em', flexShrink: 0 }}>
+                CH.11
+              </span>
+            )}
+          </div>
+          <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 2, fontFamily: 'var(--font-mono)' }}>{h.symbol}</div>
+        </div>
+        <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 12, color: isChapter11 ? 'var(--text-muted)' : 'var(--text-primary)' }}>
+          {fmt$(h.value, 0)}
+        </div>
+        <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 11, color: isNeg ? 'var(--red)' : 'var(--green)' }}>
+          {h.gain >= 0 ? '+' : ''}{fmt$(h.gain, 0)}
+        </div>
+        <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700,
+          color: isChapter11 ? 'var(--text-muted)' : isJCurveZero ? 'var(--amber)' : isNeg ? 'var(--red)' : 'var(--green)' }}>
+          {h.return_pct > 0 ? '+' : ''}{h.return_pct.toFixed(2)}%
+          {isJCurveZero && <span style={{ display: 'block', fontSize: 8, letterSpacing: '0.06em', color: 'var(--amber)', fontWeight: 400 }}>J-CURVE</span>}
+          {isChapter11 && <span style={{ display: 'block', fontSize: 8, letterSpacing: '0.06em', color: '#dc2626', fontWeight: 400 }}>PRE-LITIGATION</span>}
+        </div>
       </div>
-      <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-primary)' }}>
-        {fmt$(h.value, 0)}
-      </div>
-      <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 11, color: isNeg ? 'var(--red)' : 'var(--green)' }}>
-        {h.gain >= 0 ? '+' : ''}{fmt$(h.gain, 0)}
-      </div>
-      <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700,
-        color: isJCurveZero ? 'var(--amber)' : isNeg ? 'var(--red)' : 'var(--green)' }}>
-        {h.return_pct > 0 ? '+' : ''}{h.return_pct.toFixed(2)}%
-        {isJCurveZero && <span style={{ display: 'block', fontSize: 8, letterSpacing: '0.06em', color: 'var(--amber)', fontWeight: 400 }}>J-CURVE</span>}
-      </div>
+      {isChapter11 && (
+        <div style={{
+          marginBottom: 6, padding: '6px 10px',
+          background: 'rgba(220,38,38,0.06)',
+          border: '1px solid rgba(220,38,38,0.2)',
+          borderTop: 'none',
+          borderRadius: '0 0 4px 4px',
+          fontSize: 10, color: '#dc2626', lineHeight: 1.5,
+        }}>
+          Chapter 11 (Case 26-22287, SDNY). Official Liquidation (Cayman). FBI investigation.
+          Displayed NAV is last reported pre-discovery value — recovery uncertain.
+        </div>
+      )}
     </div>
   )
 }
@@ -161,6 +185,20 @@ function VehicleCard({ item, totalAltValue, subMgrFees }) {
       {!isJCurve && item.last_reported && item.reporting_freq !== 'daily' && (
         <div style={{ marginBottom: 10, fontSize: 10, color: 'var(--text-muted)' }}>
           Last reported: <span style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>{item.last_reported}</span>
+        </div>
+      )}
+
+      {/* Litigation warning for funds in Chapter 11 */}
+      {item.holdings?.some(h => h.litigation_status === 'chapter11') && (
+        <div style={{
+          marginBottom: 12, padding: '8px 10px',
+          background: 'rgba(220,38,38,0.06)',
+          border: '1px solid rgba(220,38,38,0.2)',
+          borderRadius: 5, fontSize: 11, color: '#dc2626', lineHeight: 1.5,
+        }}>
+          <span style={{ fontWeight: 700, marginRight: 6 }}>⚠ Litigation Alert</span>
+          One or more holdings are in Chapter 11 / Official Liquidation. Displayed values are last
+          reported NAVs from statements under investigation. Recovery amounts are unknown.
         </div>
       )}
 

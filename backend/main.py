@@ -267,7 +267,7 @@ ASSET_CLASSES = [
         "top": [("MARS FX",7.57)],
         "worst": [],
         "holdings": [
-            {"symbol":"MARSFXLP","name":"MARS FX LP","value":107568.18,"gain":7568.18,"return_pct":7.57,"ytd_gain":0.0,"ytd_return_pct":0.0},
+            {"symbol":"MARSFXLP","name":"MARS FX LP","value":107568.18,"gain":7568.18,"return_pct":7.57,"ytd_gain":0.0,"ytd_return_pct":0.0,"litigation_status":"chapter11","litigation_note":"MFX-US filed Chapter 11 (Case 26-22287, SDNY, March 2026). MFX-I and MFX-M in Official Liquidation (Cayman). FBI investigation ongoing. Deloitte subpoenaed July 2026. Displayed NAV is last reported pre-discovery value — not a reliable recovery estimate. Recovery through Litigation Trust; amount and timeline unknown."},
             # Statar: AllSource places this in Commodity but it is a CTA/managed futures strategy
             {"symbol":"SCLLH1","name":"Statar Capital Partners LP","value":100800.00,"gain":0.0,"return_pct":0.0,"ytd_gain":0.0,"ytd_return_pct":0.0,"_note":"CTA/systematic natural gas. Manager: Ron Oser (ex-Citadel/DE Shaw). ~27% net CAGR. Monthly liquidity. First appeared in AllSource 2026-06-22 Inception CSV. ITD return 0% as cost basis not yet reflected."},
         ],
@@ -745,22 +745,34 @@ def summary():
 def _build_holdings(ac: dict) -> list:
     """Return full position roster from snapshot if available; fall back to explicit holdings,
     then synthesize winner/loser rows from hardcoded top/worst contributors."""
+    # Build a lookup of extra fields (litigation_status, etc.) from hardcoded holdings by symbol
+    _extra_fields = {"litigation_status", "litigation_note"}
+    _hardcoded_overrides: dict[str, dict] = {}
+    for h in ac.get("holdings", []):
+        sym = h.get("symbol")
+        if sym:
+            extras = {k: v for k, v in h.items() if k in _extra_fields}
+            if extras:
+                _hardcoded_overrides[sym] = extras
+
     # Prefer live position data loaded from portal_snapshot.json
     snap_positions = _SNAP.get("asset_classes", {}).get(ac["id"], {}).get("positions", [])
     if snap_positions:
-        return [
-            {
-                "symbol":     p["symbol"],
-                "name":       p["name"],
-                "value":      p.get("value"),
-                "gain":       p.get("gain"),
-                "return_pct": p.get("return_pct"),
-                "income":     p.get("income"),
+        rows = []
+        for p in snap_positions:
+            row = {
+                "symbol":          p["symbol"],
+                "name":            p["name"],
+                "value":           p.get("value"),
+                "gain":            p.get("gain"),
+                "return_pct":      p.get("return_pct"),
+                "income":          p.get("income"),
                 "ytd_gain":        _YTD_SYM.get(p["symbol"], {}).get("gain"),
                 "ytd_return_pct":  _YTD_SYM.get(p["symbol"], {}).get("return_pct"),
             }
-            for p in snap_positions
-        ]
+            row.update(_hardcoded_overrides.get(p["symbol"], {}))
+            rows.append(row)
+        return rows
     # Explicit holdings (alternatives with known full rosters)
     if ac.get("holdings"):
         return ac["holdings"]
