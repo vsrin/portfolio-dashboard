@@ -8,7 +8,7 @@
  * @param {object} insights - Benchmark context (spy_itd, benchmark_itd, agg_itd, alpha_itd)
  * @param {object} official - Risk metrics from risk-metrics.json (may be null)
  */
-export function exportAlternativesPDF({ alts, summary, insights, official }) {
+export function exportAlternativesPDF({ alts, summary, insights, official, altNarrative }) {
   // ── Formatters ────────────────────────────────────────────────────────────
   const fmt$ = (n) =>
     n != null ? '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }) : '—'
@@ -689,12 +689,12 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
 
     <div class="insight-box key">
       <h4>The Structural Premise</h4>
-      This portfolio holds <strong>${fmtPctAbs(portfolioPct)}</strong> of AUM in private alternatives — 2–3× the typical 15–25% model allocation.
+      ${altNarrative?.structural_premise ?? `This portfolio holds <strong>${fmtPctAbs(portfolioPct)}</strong> of AUM in private alternatives — 2–3× the typical 15–25% model allocation.
       The implied thesis: replace the traditional fixed income sleeve with private credit, PE, and hedge funds, which may offer
       better risk-adjusted returns than bonds while providing structural uncorrelation through private valuation mechanisms.
       The premise has merit — core bonds have shown equity correlation during systemic shocks (2008, early 2020).
       What matters is whether the execution earns its specific mechanics.
-      An extended equity bull market is the hardest environment to validate this thesis.
+      An extended equity bull market is the hardest environment to validate this thesis.`}
     </div>
 
     <div class="challenge-grid">
@@ -704,11 +704,11 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
       </div>
       <div class="challenge-box">
         <div class="challenge-title">II — Valuation Lag ≠ Diversification</div>
-        <div class="challenge-body">Quarterly NAV creates an <em>appearance</em> of low correlation during equity crashes. The reported Sharpe${sharpe != null ? ' (' + sharpe.toFixed(2) + ')' : ''} and volatility${stdDev != null ? ' (' + stdDev + '%)' : ''} are likely understated — ${fmtPctAbs(portfolioPct)} of AUM does not reprice during public market drawdowns. True economic correlation surfaces at exit or recapitalization, years later. This is measurement smoothing, not genuine diversification.</div>
+        <div class="challenge-body">${altNarrative?.challenge_valuation_lag ?? `Quarterly NAV creates an <em>appearance</em> of low correlation during equity crashes. The reported Sharpe${sharpe != null ? ' (' + sharpe.toFixed(2) + ')' : ''} and volatility${stdDev != null ? ' (' + stdDev + '%)' : ''} are likely understated — ${fmtPctAbs(portfolioPct)} of AUM does not reprice during public market drawdowns. True economic correlation surfaces at exit or recapitalization, years later. This is measurement smoothing, not genuine diversification.`}</div>
       </div>
       <div class="challenge-box">
         <div class="challenge-title">III — Required Return Bar</div>
-        <div class="challenge-body">At ${fmtPctAbs(portfolioPct)} concentration, the alternatives book must deliver near-top-quartile results to outperform a conventional 70/30 structure. Median PE and VC historically track — or slightly lag — public equity after fees and J-curve drag. This is a concentrated bet on manager selection, not just asset class diversification.</div>
+        <div class="challenge-body">${altNarrative?.challenge_required_return ?? `At ${fmtPctAbs(portfolioPct)} concentration, the alternatives book must deliver near-top-quartile results to outperform a conventional 70/30 structure. Median PE and VC historically track — or slightly lag — public equity after fees and J-curve drag. This is a concentrated bet on manager selection, not just asset class diversification.`}</div>
       </div>
     </div>
 
@@ -904,11 +904,11 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
 
     <div class="insight-box key">
       <h4>J-Curve Context — and Why Median PE May Not Justify the Allocation</h4>
-      Most funds here are &lt;2 years old; reported NAV marks are early-innings estimates, not performance conclusions.
+      ${altNarrative?.pe_jcurve ?? `Most funds here are &lt;2 years old; reported NAV marks are early-innings estimates, not performance conclusions.
       True PE performance is measured at net IRR at harvest (year 5–10).
       However, academic PME studies consistently show that <em>median</em> PE funds, after fees and J-curve, track or slightly lag public equity.
       Top-quartile funds outperform — but that is exactly the bar this ${fmtPctAbs(portfolioPct)} allocation must clear.
-      The advisor should be able to show vintage-year PME expectations for each fund, not just narrative.
+      The advisor should be able to show vintage-year PME expectations for each fund, not just narrative.`}
     </div>
   </div>
 

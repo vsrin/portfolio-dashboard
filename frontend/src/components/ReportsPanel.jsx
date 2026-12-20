@@ -139,6 +139,7 @@ export default function ReportsPanel() {
   const recon = useStaticJson(
     import.meta.env.PROD ? '/data/reconciliation.json' : '/data/reconciliation.json'
   )
+  const altNarrative = useStaticJson('/data/alt_narrative.json')
 
   const [loading, setLoading] = useState(null)
   const asOf = summary?.as_of_date || '—'
@@ -150,7 +151,7 @@ export default function ReportsPanel() {
         if (id === 'reconciliation') {
           exportReconciliationPDF({ recon, summary, assetClasses, fees })
         } else if (id === 'alternatives') {
-          exportAlternativesPDF({ alts, summary, insights, official })
+          exportAlternativesPDF({ alts, summary, insights, official, altNarrative })
         } else if (id === 'executive') {
           exportExecutiveSummaryPDF({ summary, insights, assetClasses, official })
         } else if (id === 'retirement') {
