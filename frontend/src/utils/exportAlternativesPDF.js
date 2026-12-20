@@ -121,6 +121,55 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
   const peHoldings = peItem?.holdings ?? []
   const peAvgReturn = peItem?.return_pct ?? 0
 
+  const peWeakest = peHoldings.filter(h => h.return_pct != null)
+    .reduce((a, b) => (b.return_pct < a.return_pct ? b : a), peHoldings[0] ?? {})
+  const peLargest = peHoldings.filter(h => h.value != null)
+    .reduce((a, b) => ((b.value ?? 0) > (a.value ?? 0) ? b : a), peHoldings[0] ?? {})
+  const largestIsWeakest = peLargest?.symbol != null && peLargest?.symbol === peWeakest?.symbol
+
+  const _largestShortName = peLargest?.name?.split(/[,(]/)[0]?.trim() ?? '—'
+  const _weakestShortName = peWeakest?.name?.split(/[,(]/)[0]?.trim() ?? '—'
+
+  const peInsightHtml = largestIsWeakest
+    ? `<div class="insight-box flag">
+      <h4>${_largestShortName}: Largest Position, Weakest Return</h4>
+      ${_largestShortName} is the single largest PE holding at <strong>${fmt$(peLargest?.value)}</strong>,
+      yet its ITD return of <strong>${fmtPct(peLargest?.return_pct)}</strong>
+      is substantially below the category average of <strong>${fmtPct(peAvgReturn)}</strong>.
+      Unlike the other J-curve funds, this position is old enough that early-NAV-suppression is no longer the explanation.
+      Key question: expected harvest timeline and distribution trajectory.
+    </div>`
+    : `<div class="insight-box key">
+      <h4>${_largestShortName}: Largest Position, Best Performer</h4>
+      ${_largestShortName} is the single largest PE holding at <strong>${fmt$(peLargest?.value)}</strong>
+      with an ITD return of <strong>${fmtPct(peLargest?.return_pct)}</strong>,
+      above the category average of <strong>${fmtPct(peAvgReturn)}</strong>
+      — the strongest individual performer in the PE sleeve.
+      The weakest individual fund is <strong>${_weakestShortName}</strong>
+      at <strong>${fmtPct(peWeakest?.return_pct)}</strong>, representing the clearest J-curve lag.
+      Key question: harvest timeline and distribution pace for each J-curve position.
+    </div>`
+
+  const peAdvisorQHtml = largestIsWeakest
+    ? `${_largestShortName} is the single largest PE holding at ${fmt$(peLargest?.value)}
+        with an ITD return of ${fmtPct(peLargest?.return_pct)} vs. the PE
+        category average of ${fmtPct(peAvgReturn)}. What is the GP's harvest timeline, current distribution pace, and
+        the specific path to closing the performance gap?
+        <div class="q-detail">
+          This position has been held long enough that early-NAV-suppression is no longer the explanation.
+          The relative underperformance represents real tracking error vs. what the capital could have earned in a median PE vehicle.
+          The advisor needs fund-level thesis and portfolio company status, not macro narrative.
+        </div>`
+    : `${_largestShortName} is the single largest PE holding at ${fmt$(peLargest?.value)}
+        with an ITD return of ${fmtPct(peLargest?.return_pct)}, the strongest individual performer in the PE sleeve,
+        above the category average of ${fmtPct(peAvgReturn)}.
+        What is the GP's harvest timeline and current distribution pace?
+        <div class="q-detail">
+          This is the top-performing fund in the PE sleeve. The key questions are timing and execution:
+          when will unrealized gains begin distributing, what is the current portfolio company status,
+          and is the GP expecting further appreciation before harvest?
+        </div>`
+
   const peRows = peHoldings.map(h => {
     const isWeak  = h.return_pct != null && h.return_pct < peAvgReturn * 0.5
     const rowClass = isWeak ? ' class="flag-row"' : ''
@@ -655,11 +704,11 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
       </div>
       <div class="challenge-box">
         <div class="challenge-title">II — Valuation Lag ≠ Diversification</div>
-        <div class="challenge-body">Quarterly NAV creates an <em>appearance</em> of low correlation during equity crashes. The reported Sharpe${sharpe != null ? ' (' + sharpe.toFixed(2) + ')' : ''} and volatility${stdDev != null ? ' (' + stdDev + '%)' : ''} are likely understated — 55% of AUM does not reprice during public market drawdowns. True economic correlation surfaces at exit or recapitalization, years later. This is measurement smoothing, not genuine diversification.</div>
+        <div class="challenge-body">Quarterly NAV creates an <em>appearance</em> of low correlation during equity crashes. The reported Sharpe${sharpe != null ? ' (' + sharpe.toFixed(2) + ')' : ''} and volatility${stdDev != null ? ' (' + stdDev + '%)' : ''} are likely understated — ${fmtPctAbs(portfolioPct)} of AUM does not reprice during public market drawdowns. True economic correlation surfaces at exit or recapitalization, years later. This is measurement smoothing, not genuine diversification.</div>
       </div>
       <div class="challenge-box">
         <div class="challenge-title">III — Required Return Bar</div>
-        <div class="challenge-body">At 55% concentration, the alternatives book must deliver near-top-quartile results to outperform a conventional 70/30 structure. Median PE and VC historically track — or slightly lag — public equity after fees and J-curve drag. This is a concentrated bet on manager selection, not just asset class diversification.</div>
+        <div class="challenge-body">At ${fmtPctAbs(portfolioPct)} concentration, the alternatives book must deliver near-top-quartile results to outperform a conventional 70/30 structure. Median PE and VC historically track — or slightly lag — public equity after fees and J-curve drag. This is a concentrated bet on manager selection, not just asset class diversification.</div>
       </div>
     </div>
 
@@ -838,14 +887,7 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
       </div>
     </div>
 
-    <div class="insight-box flag">
-      <h4>VistaOne: Largest Position, Weakest Return</h4>
-      VistaOne is the single largest PE holding at <strong>${fmt$(peHoldings.find(h => h.name?.toLowerCase().includes('vista'))?.value)}</strong>,
-      yet its ITD return of <strong>${fmtPct(peHoldings.find(h => h.name?.toLowerCase().includes('vista'))?.return_pct)}</strong>
-      is substantially below the category average of <strong>${fmtPct(peAvgReturn)}</strong>.
-      Unlike the other J-curve funds, VistaOne is old enough that the early-NAV-suppression explanation no longer applies.
-      Key question: expected harvest timeline and distribution trajectory.
-    </div>
+    ${peInsightHtml}
 
     <table class="exhibit">
       <thead>
@@ -865,7 +907,7 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
       Most funds here are &lt;2 years old; reported NAV marks are early-innings estimates, not performance conclusions.
       True PE performance is measured at net IRR at harvest (year 5–10).
       However, academic PME studies consistently show that <em>median</em> PE funds, after fees and J-curve, track or slightly lag public equity.
-      Top-quartile funds outperform — but that is exactly the bar this 52% allocation must clear.
+      Top-quartile funds outperform — but that is exactly the bar this ${fmtPctAbs(portfolioPct)} allocation must clear.
       The advisor should be able to show vintage-year PME expectations for each fund, not just narrative.
     </div>
   </div>
@@ -1044,15 +1086,7 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
         </div>
       </li>
       <li>
-        VistaOne is the single largest PE holding at ${fmt$(peHoldings.find(h => h.name?.toLowerCase().includes('vista'))?.value ?? 0)}
-        with an ITD return of ${fmtPct(peHoldings.find(h => h.name?.toLowerCase().includes('vista'))?.return_pct)} vs. the PE
-        category average of ${fmtPct(peAvgReturn)}. What is the GP's harvest timeline, current distribution pace, and
-        the specific path to closing the performance gap?
-        <div class="q-detail">
-          Unlike the other J-curve funds, VistaOne has been held long enough that early-NAV-suppression is no longer
-          the explanation. The relative underperformance represents real tracking error vs. what the capital could have
-          earned in a median PE vehicle. The advisor needs fund-level thesis and portfolio company status, not macro narrative.
-        </div>
+        ${peAdvisorQHtml}
       </li>
       <li>
         The alternatives book needed to return approximately <strong>${fmtPct(requiredAltsForParity)}</strong> ITD to match
@@ -1061,7 +1095,7 @@ export function exportAlternativesPDF({ alts, summary, insights, official }) {
         ${fmtPctAbs(portfolioPct)} in illiquid alternatives?
         <div class="q-detail">
           Median PE and VC funds track or slightly lag public equity after fees and J-curve. Top-quartile outperforms —
-          but that is the bar 52% of this portfolio must clear. The advisor should provide vintage-year PME expectations
+          but that is the bar ${fmtPctAbs(portfolioPct)} of this portfolio must clear. The advisor should provide vintage-year PME expectations
           by fund, not blended category figures. The case for this architecture must be made in forward returns,
           not the past performance of a commodity-boosted headline number.
         </div>
