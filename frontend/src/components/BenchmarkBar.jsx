@@ -59,6 +59,7 @@ function BenchTile({ label, data, itd }) {
 export default function BenchmarkBar() {
   const { data: bm, loading: bmLoading } = useApi('/benchmarks')
   const { data: ins }                     = useApi('/insights')
+  const { data: sum }                     = useApi('/summary')
 
   return (
     <div className="benchmark-bar" style={{
@@ -94,7 +95,7 @@ export default function BenchmarkBar() {
         </>
       )}
 
-      {/* Portfolio ITD for direct comparison */}
+      {/* Portfolio period returns for direct comparison */}
       {ins && (
         <div style={{
           display: 'flex', alignItems: 'center', gap: 20,
@@ -104,14 +105,11 @@ export default function BenchmarkBar() {
           <span style={{ fontSize: 11, fontWeight: 700, color: '#ffffff', letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
             Your Portfolio
           </span>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <span style={{ fontSize: 9, color: '#7dd3fc', letterSpacing: '0.07em', textTransform: 'uppercase', fontWeight: 700 }}>
-              Since Jul '24
-            </span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700, color: '#4ade80' }}>
-              ▲ {ins.portfolio_return.toFixed(2)}%
-            </span>
-          </div>
+          <PctStat label="MTD"  value={sum?.net_irr_mtd} />
+          <PctStat label="QTD"  value={sum?.net_irr_qtd} />
+          <PctStat label="YTD"  value={sum?.net_irr_ytd} />
+          <PctStat label="1 Year" value={sum?.net_irr_1y} />
+          <PctStat label="Since Jul '24" value={ins.portfolio_return} highlight />
         </div>
       )}
 
