@@ -2,66 +2,66 @@
   "as_of": "2026-12-24",
   "allsource": {
     "mtd": {
-      "Start Value": 2793846.0,
+      "Start Value": 2709289.0,
       "Net Contributions & Withdrawals": 0.0,
       "Transfers": 0.0,
-      "Change in Value of Securities Held": 23709.0,
-      "Change in Value of Securities Sold": 1077.0,
-      "Dividend Income": 3203.0,
+      "Change in Value of Securities Held": 47442.0,
+      "Change in Value of Securities Sold": 1194.0,
+      "Dividend Income": 3440.0,
       "Interest Income": 0.0,
       "Management Fees": -2064.0,
-      "Other Expenses": -6.0,
+      "Other Expenses": -25.0,
       "Change in Accrued": 0.0,
-      "Ending Value": 2819765.0,
-      "Investment Gain": 25919.0,
-      "Net IRR": 0.93
+      "Ending Value": 2759276.0,
+      "Investment Gain": 49987.0,
+      "Net IRR": 1.85
     },
     "qtd": {
       "Start Value": 2782218.0,
       "Net Contributions & Withdrawals": -17028.0,
       "Transfers": 0.0,
-      "Change in Value of Securities Held": 59186.0,
-      "Change in Value of Securities Sold": -393.0,
-      "Dividend Income": 4653.0,
+      "Change in Value of Securities Held": -1583.0,
+      "Change in Value of Securities Sold": -332.0,
+      "Dividend Income": 4890.0,
       "Interest Income": 11.0,
       "Management Fees": -7755.0,
-      "Other Expenses": -1127.0,
+      "Other Expenses": -1146.0,
       "Change in Accrued": 0.0,
-      "Ending Value": 2819765.0,
-      "Investment Gain": 54575.0,
-      "Net IRR": 2.01
+      "Ending Value": 2759276.0,
+      "Investment Gain": -5914.0,
+      "Net IRR": -0.22
     },
     "ytd": {
       "Start Value": 2428004.0,
       "Net Contributions & Withdrawals": 82972.0,
       "Transfers": 13439.0,
-      "Change in Value of Securities Held": 268249.0,
-      "Change in Value of Securities Sold": 43443.0,
-      "Dividend Income": 14742.0,
+      "Change in Value of Securities Held": 207453.0,
+      "Change in Value of Securities Sold": 43531.0,
+      "Dividend Income": 14980.0,
       "Interest Income": 73.0,
       "Management Fees": -29700.0,
-      "Other Expenses": -1457.0,
+      "Other Expenses": -1476.0,
       "Change in Accrued": 0.0,
-      "Ending Value": 2819765.0,
-      "Investment Gain": 308789.0,
-      "Net IRR": 12.51
+      "Ending Value": 2759276.0,
+      "Investment Gain": 248300.0,
+      "Net IRR": 10.05
     }
   },
   "dashboard": {
     "mtd": {
       "Ending Value": 2759276.06,
       "Investment Gain": null,
-      "Net IRR": -1.24
+      "Net IRR": 1.85
     },
     "qtd": {
       "Ending Value": 2759276.06,
       "Investment Gain": null,
-      "Net IRR": -0.82
+      "Net IRR": -0.22
     },
     "ytd": {
       "Ending Value": 2759276.06,
       "Investment Gain": null,
-      "Net IRR": 13.64
+      "Net IRR": 10.05
     }
   }
 }
